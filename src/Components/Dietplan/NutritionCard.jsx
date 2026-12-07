@@ -16,8 +16,8 @@ const NutritionCard = ({ nutrition }) => {
             value: nutrition.daily_calories,
             unit: "kcal",
             icon: Flame,
-            color: "text-orange-500",
-            bg: "bg-orange-50",
+            color: "text-green-500",
+            bg: "bg-green-50",
         },
         {
             title: "Protein",
@@ -44,8 +44,8 @@ const NutritionCard = ({ nutrition }) => {
             title: "Water Intake",
             value: nutrition.water,
             icon: GlassWater,
-            color: "text-yellow-500",
-            bg: "bg-yellow-50",
+            color: "text-blue-500",
+            bg: "bg-blue-50",
         },
     ];
 

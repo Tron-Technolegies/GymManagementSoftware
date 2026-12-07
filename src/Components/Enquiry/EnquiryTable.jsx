@@ -4,20 +4,36 @@ import { Trash2 } from "lucide-react";
 
 const EnquiryTable = ({
     enquiries = [],
-    loading,
-    canDelete,
+    loading = false,
     onDelete,
     userRole,
 }) => {
-    const showBranch = userRole === "TENANT_ADMIN";
+    // Get role from props or logged-in user
+    let storedRole = "";
 
-    const canManageActions = [
-        "TENANT_ADMIN",
-        "BRANCH_ADMIN",
-    ].includes(userRole);
+    try {
+        const adminUser = JSON.parse(
+            localStorage.getItem("adminUser") || "{}"
+        );
+        storedRole = adminUser.role || "";
+    } catch (error) {
+        console.error("Error reading adminUser:", error);
+    }
+
+    const role = userRole || storedRole;
+
+    // Branch column only for Tenant Admin
+    const showBranch = role === "TENANT_ADMIN";
+
+    // Delete permission
+    const canManageActions =
+        role === "TENANT_ADMIN" ||
+        role === "BRANCH_ADMIN";
 
     const columnCount =
-        4 + (showBranch ? 1 : 0) + (canManageActions ? 1 : 0);
+        4 +
+        (showBranch ? 1 : 0) +
+        (canManageActions ? 1 : 0);
 
     return (
         <div className="bg-white rounded-xl border border-slate-100 shadow-sm overflow-x-auto">
@@ -59,7 +75,7 @@ const EnquiryTable = ({
                         <tr>
                             <td
                                 colSpan={columnCount}
-                                className="px-6 py-4 text-center"
+                                className="px-6 py-4 text-center text-slate-500"
                             >
                                 Loading...
                             </td>
@@ -98,21 +114,19 @@ const EnquiryTable = ({
 
                                 {canManageActions && (
                                     <td className="px-6 py-4 text-center">
-                                        {canDelete && (
-                                            <button
-                                                type="button"
-                                                onClick={() =>
-                                                    onDelete(enquiry)
-                                                }
-                                                className="p-2 rounded-md hover:bg-red-100"
-                                                title="Delete enquiry"
-                                            >
-                                                <Trash2
-                                                    size={16}
-                                                    className="text-red-600"
-                                                />
-                                            </button>
-                                        )}
+                                        <button
+                                            type="button"
+                                            onClick={() => onDelete?.(enquiry)}
+                                            disabled={!onDelete}
+                                            className="p-2 rounded-md hover:bg-red-100 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                                            title="Delete enquiry"
+                                            aria-label={`Delete enquiry for ${enquiry.name}`}
+                                        >
+                                            <Trash2
+                                                size={16}
+                                                className="text-red-600"
+                                            />
+                                        </button>
                                     </td>
                                 )}
                             </tr>

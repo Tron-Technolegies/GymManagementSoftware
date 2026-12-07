@@ -357,7 +357,7 @@ const ViewMemberModal = ({ member, onClose }) => {
                                     <button
                                         onClick={handleGenerateDiet}
                                         disabled={loadingDiet}
-                                        className="inline-flex items-center gap-2 rounded-lg bg-yellow-500 px-3 py-2 text-white hover:bg-yellow-700 disabled:opacity-60"
+                                        className="inline-flex items-center gap-2 rounded-lg bg-blue-500 px-3 py-2 text-white hover:bg-blue-700 disabled:opacity-60"
                                     >
 
                                         <Sparkles size={16} />
@@ -405,14 +405,14 @@ const ViewMemberModal = ({ member, onClose }) => {
 
                                         {showWorkoutLevels && !loadingWorkout && (
 
-                                            <div className="absolute left-0 right-0 mt-2 bg-yellow-200 border border-slate-200 rounded-lg shadow-lg overflow-hidden z-50 ">
+                                            <div className="absolute left-0 right-0 mt-2 bg-blue-100 border border-slate-200 rounded-lg shadow-lg overflow-hidden z-50 ">
 
                                                 <button
                                                     type="button"
                                                     onClick={() =>
                                                         handleGenerateWorkout("beginner")
                                                     }
-                                                    className="w-full px-4 py-3 text-left text-sm font-medium text-yellow-700 hover:bg-slate-50"
+                                                    className="w-full px-4 py-3 text-left text-sm font-medium text-blue-700 hover:bg-slate-50"
                                                 >
                                                     Beginner
                                                 </button>
@@ -423,7 +423,7 @@ const ViewMemberModal = ({ member, onClose }) => {
                                                     onClick={() =>
                                                         handleGenerateWorkout("intermediate")
                                                     }
-                                                    className="w-full px-4 py-3 text-left text-sm font-medium text-yellow-700 hover:bg-slate-50 border-t border-slate-100"
+                                                    className="w-full px-4 py-3 text-left text-sm font-medium text-blue-700 hover:bg-slate-50 border-t border-slate-100"
                                                 >
                                                     Intermediate
                                                 </button>
@@ -434,7 +434,7 @@ const ViewMemberModal = ({ member, onClose }) => {
                                                     onClick={() =>
                                                         handleGenerateWorkout("advanced")
                                                     }
-                                                    className="w-full px-4 py-4 text-left text-sm font-medium text-yellow-700 hover:bg-slate-50 border-t border-slate-100"
+                                                    className="w-full px-4 py-4 text-left text-sm font-medium text-blue-700 hover:bg-slate-50 border-t border-slate-100"
                                                 >
                                                     Advanced
                                                 </button>
