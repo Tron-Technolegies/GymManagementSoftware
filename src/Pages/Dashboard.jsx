@@ -98,7 +98,7 @@ const Dashboard = () => {
   } = useBlockedMembers(handleRenewed, branchId);
 
   return (
-    <div className="flex flex-col gap-8 p-6 bg-white-100 min-h-screen">
+    <div className="flex flex-col gap-8 bg-white-100 min-h-screen">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <h1 className="text-2xl font-bold text-slate-900">
           Dashboard

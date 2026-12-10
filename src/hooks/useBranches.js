@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import {
@@ -23,10 +22,13 @@ export default function useBranches() {
 
         try {
             const res = await getBranches();
+
             setBranches(res.data);
+
         } catch (error) {
             console.error("Error fetching branches:", error);
             throw error;
+
         } finally {
             setLoading(false);
         }
@@ -39,17 +41,24 @@ export default function useBranches() {
 
         try {
             const res = await getBranchMembers(branchId);
+
             setMembers(res.data.members || []);
+
         } catch (error) {
-            console.error("Failed to fetch branch members:", error);
+            console.error(
+                "Failed to fetch branch members:",
+                error
+            );
+
             setMembers([]);
             throw error;
+
         } finally {
             setMembersLoading(false);
         }
     };
 
-    // CREATE BRANCH + BRANCH ADMIN CREDENTIALS
+    // CREATE BRANCH
     const addBranch = async (data) => {
         const payload = {
             name: data.name,
@@ -57,17 +66,22 @@ export default function useBranches() {
             location: data.location,
             manager_name: data.manager_name,
             capacity: data.capacity,
+
+            is_active: data.is_active ?? true,
+
             admin_username: data.admin_username,
             admin_password: data.admin_password,
         };
 
         await createBranch(payload);
+
         await fetchBranches();
     };
 
     // UPDATE BRANCH
     const editBranch = async (id, data) => {
         await updateBranch(id, data);
+
         await fetchBranches();
     };
 

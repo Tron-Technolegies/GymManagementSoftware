@@ -35,7 +35,7 @@ export default function EsslMapping() {
     }, [currentPage, totalItems, totalPages]);
 
     return (
-        <div className="min-h-full bg-slate-50 p-4 md:p-6">
+        <div className="min-h-full bg-slate-50">
             <EsslHeader
                 search={essl.search}
                 setSearch={essl.setSearch}

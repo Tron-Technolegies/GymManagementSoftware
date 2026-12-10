@@ -6,7 +6,8 @@ import {
     ShieldCheck,
     CircleCheckBig,
     X,
-    Bolt
+    RefreshCw,
+    Loader2
 } from "lucide-react";
 import Addmember from "../../Pages/member/Addmember";
 import ViewMemberModal from "../member/ViewMemberModal";
@@ -31,6 +32,7 @@ const Members = () => {
     });
 
     const [members, setMembers] = useState([]);
+    const [membersLoading, setMembersLoading] = useState(true);
     const [active, setActive] = useState("All");
     const [period, setPeriod] = useState("today");
     const [customFromDate, setCustomFromDate] = useState("");
@@ -94,10 +96,23 @@ const Members = () => {
 
     const fetchMembers = async () => {
         try {
+            setMembersLoading(true);
+
             const res = await getMembers();
+
             setMembers(res.data);
+
         } catch (error) {
-            console.error(error);
+            console.error("Error fetching members:", error);
+
+            setAlertState({
+                show: true,
+                message: "Failed to fetch members",
+                type: "error",
+            });
+
+        } finally {
+            setMembersLoading(false);
         }
     };
 
@@ -162,9 +177,11 @@ const Members = () => {
     };
 
     const handleConfirmAction = async () => {
-        if (!confirmConfig.action) return;
+
+        if (!confirmConfig.action || confirmLoading) return;
 
         try {
+
             setConfirmLoading(true);
 
             await confirmConfig.action();
@@ -176,14 +193,24 @@ const Members = () => {
             });
 
             setConfirmOpen(false);
+
         } catch (error) {
+
             console.error(error);
+
             setAlertState({
                 show: true,
-                message: "Operation failed",
+                message:
+                    error.response?.data?.error ||
+                    error.response?.data?.message ||
+                    "Operation failed",
                 type: "error",
             });
+
+            setConfirmOpen(false);
+
         } finally {
+
             setConfirmLoading(false);
         }
     };
@@ -339,33 +366,72 @@ const Members = () => {
     };
 
     const handleRenewSubmit = () => {
+
         if (!renewForm.plan) {
+
             setAlertState({
                 show: true,
                 message: "Please select a plan",
                 type: "warning",
             });
+
+            return;
+        }
+
+        const previousDue = Number(
+            selectedMember?.due_amount || 0
+        );
+
+        if (previousDue > 0) {
+
+            setAlertState({
+                show: true,
+                message: `Please clear the previous outstanding amount of ₹${previousDue} before renewal.`,
+                type: "warning",
+            });
+
+            return;
+        }
+
+        const selectedPlan = plans.find(
+            (plan) => String(plan.id) === String(renewForm.plan)
+        );
+
+        if (!selectedPlan) {
+
+            setAlertState({
+                show: true,
+                message: "Invalid membership plan",
+                type: "error",
+            });
+
             return;
         }
 
         openConfirmModal({
+
             title: "Renew Membership",
-            message: `Are you sure you want to renew membership for ${selectedMember?.name} with ${renewForm.plan} plan?`,
+
+            message: `Are you sure you want to renew ${selectedMember?.name}'s membership with the ${selectedPlan.name} plan? A new payment cycle of ₹${selectedPlan.price} will be started.`,
+
             confirmText: "Confirm Renew",
+
             type: "default",
+
             successMessage: `${selectedMember?.name}'s membership renewed successfully`,
+
             action: async () => {
+
                 await renewMember(selectedMember.id, {
                     plan: renewForm.plan,
                 });
 
-                await fetchMembers();
-                await fetchDashboardStats();
-
-                const res = await api.get(`admin/api/members/${selectedMember.id}/`);
-                setSelectedMember(res.data);
-
                 closeRenewForm();
+
+                await Promise.all([
+                    fetchMembers(),
+                    fetchDashboardStats(),
+                ]);
             },
         });
     };
@@ -672,12 +738,31 @@ const Members = () => {
                             <th className="w-[120px] px-6 py-4 text-left text-xs font-bold text-slate-600">
                                 STATUS
                             </th>
-                            <th className="w-[140px] px-6 py-4"></th>
+                            <th className="w-[120px] px-6 py-4 text-left text-xs font-bold text-slate-600">
+                                ACTIONS
+                            </th>
                         </tr>
                     </thead>
 
                     <tbody>
-                        {paginatedMembers.map((member) => (
+                        {membersLoading && (
+                            <tr>
+                                <td colSpan={12} className="py-16">
+                                    <div className="flex flex-col items-center justify-center gap-3">
+                                        <Loader2
+                                            size={32}
+                                            className="animate-spin text-yellow-500"
+                                        />
+
+                                        <p className="text-sm font-medium text-slate-500">
+                                            Loading members...
+                                        </p>
+                                    </div>
+                                </td>
+                            </tr>
+                        )}
+
+                        {!membersLoading && paginatedMembers.map((member) => (
                             <tr
                                 key={member.id}
                                 className="hover:bg-slate-50 transition"
@@ -755,13 +840,13 @@ const Members = () => {
                                 <td className="px-6 py-4">
                                     <div className="flex gap-3 whitespace-nowrap">
                                         <button
-                                            className="p-2 rounded-md hover:bg-purple-100"
+                                            className="p-2 rounded-md hover:bg-yellow-100"
                                             onClick={(e) => {
                                                 e.stopPropagation();
                                                 handleOpenRenewForm(member);
                                             }}
                                         >
-                                            <Bolt size={20} className="text-purple-600" />
+                                            <RefreshCw size={20} className="text-yellow-600" />
                                         </button>
 
                                         {Number(member.paid_amount || 0) > 0 &&
@@ -859,9 +944,12 @@ const Members = () => {
                             </tr>
                         ))}
 
-                        {paginatedMembers.length === 0 && (
+                        {!membersLoading && paginatedMembers.length === 0 && (
                             <tr>
-                                <td colSpan="11" className="text-center py-10 text-slate-500">
+                                <td
+                                    colSpan={12}
+                                    className="text-center py-10 text-slate-500"
+                                >
                                     No members found
                                 </td>
                             </tr>
@@ -870,12 +958,14 @@ const Members = () => {
                 </table>
             </div>
 
-            <Pagination
-                currentPage={currentPage}
-                totalItems={filteredMembers.length}
-                itemsPerPage={itemsPerPage}
-                onPageChange={setCurrentPage}
-            />
+            {!membersLoading && (
+                <Pagination
+                    currentPage={currentPage}
+                    totalItems={filteredMembers.length}
+                    itemsPerPage={itemsPerPage}
+                    onPageChange={setCurrentPage}
+                />
+            )}
 
             {showAddMember && (
                 <Addmember

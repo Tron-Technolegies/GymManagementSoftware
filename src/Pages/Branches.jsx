@@ -17,6 +17,7 @@ const createEmptyForm = () => ({
   location: "",
   manager_name: "",
   capacity: "",
+  is_active: true,
   admin_username: "",
   admin_password: "",
 });
@@ -163,20 +164,19 @@ const Branches = () => {
 
     setEditing(branch);
 
-    // Never prefill or submit admin credentials during branch editing.
     setFormData({
       name: branch.name || "",
       phone: branch.phone || "",
       location: branch.location || "",
       manager_name: branch.manager_name || "",
       capacity: branch.capacity ?? "",
+      is_active: branch.is_active,
       admin_username: "",
       admin_password: "",
     });
 
     setShowForm(true);
   };
-
   // CLOSE FORM
   const closeForm = () => {
     setShowForm(false);
@@ -195,6 +195,7 @@ const Branches = () => {
         location: formData.location,
         manager_name: formData.manager_name,
         capacity: formData.capacity,
+        is_active: formData.is_active,
       };
 
       openConfirmModal({
@@ -241,10 +242,10 @@ const Branches = () => {
         location: formData.location,
         manager_name: formData.manager_name,
         capacity: formData.capacity,
+        is_active: formData.is_active,
         admin_username: adminUsername,
         admin_password: adminPassword,
       };
-
       openConfirmModal({
         title: "Add Branch",
         message: `Are you sure you want to add ${formData.name || "this branch"

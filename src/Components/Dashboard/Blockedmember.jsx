@@ -3,7 +3,7 @@ import React, { useState, useEffect } from "react";
 import { FaWhatsapp } from "react-icons/fa";
 import { sendPlanExpiryWhatsApp } from "../../utils/sendWhatsApp";
 import Pagination from "../Pagination";
-
+import { RefreshCw } from "lucide-react";
 const Blockedmember = ({
     blockedMembers = [],
     plans = [],
@@ -159,7 +159,7 @@ const Blockedmember = ({
                                                             openRenewModal(m)
                                                         }
                                                     >
-                                                        RENEW
+                                                        <RefreshCw size={18} />
                                                     </button>
 
                                                 </div>

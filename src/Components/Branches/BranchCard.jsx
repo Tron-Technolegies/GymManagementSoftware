@@ -1,4 +1,3 @@
-
 import React from "react";
 import {
     Building2,
@@ -26,6 +25,9 @@ const BranchCard = ({
     ].includes(userRole);
 
     const canDelete = userRole === "TENANT_ADMIN";
+
+    // Branch Active / Inactive Status
+    const isActive = branch.is_active === true;
 
     return (
         <div
@@ -60,12 +62,24 @@ const BranchCard = ({
                     </div>
                 </div>
 
-                {/* Status */}
-                <span className="inline-flex shrink-0 items-center gap-2
-                    rounded-full bg-green-50 px-3 py-2 text-xs
-                    font-semibold text-green-700">
-                    <span className="h-2 w-2 rounded-full bg-green-600" />
-                    {branch.status || "Active"}
+                {/* Active / Inactive Status */}
+                <span
+                    className={`inline-flex shrink-0 items-center gap-2
+                        rounded-full px-3 py-2 text-xs font-semibold
+                        ${isActive
+                            ? "bg-green-50 text-green-700"
+                            : "bg-red-50 text-red-700"
+                        }`}
+                >
+                    <span
+                        className={`h-2 w-2 rounded-full
+                            ${isActive
+                                ? "bg-green-600"
+                                : "bg-red-600"
+                            }`}
+                    />
+
+                    {isActive ? "Active" : "Inactive"}
                 </span>
             </div>
 
@@ -79,6 +93,7 @@ const BranchCard = ({
                         size={18}
                         className="mt-0.5 shrink-0 text-slate-400"
                     />
+
                     <span className="break-words">
                         {branch.location || "Location not available"}
                     </span>
@@ -89,6 +104,7 @@ const BranchCard = ({
                         size={18}
                         className="mt-0.5 shrink-0 text-slate-400"
                     />
+
                     <span className="break-words">
                         {branch.phone || "Phone not available"}
                     </span>
@@ -123,6 +139,7 @@ const BranchCard = ({
 
             {/* Footer Actions */}
             <div className="mt-auto flex items-center justify-end gap-2 pt-3">
+
                 {/* View Icon - Tenant Admin Only */}
                 {canView && (
                     <button

@@ -1,4 +1,3 @@
-
 import React from "react";
 
 const AddBranch = ({
@@ -21,6 +20,7 @@ const AddBranch = ({
     return (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-sm p-4 sm:p-6">
             <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto bg-white p-6 sm:p-8 rounded-xl border border-slate-300 shadow-2xl">
+
                 <div className="flex justify-between mb-6">
                     <h2 className="font-bold text-lg">
                         {editing ? "Update Branch" : "New Branch"}
@@ -28,6 +28,7 @@ const AddBranch = ({
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+
                     <input
                         placeholder="Branch Name"
                         value={formData.name || ""}
@@ -77,8 +78,24 @@ const AddBranch = ({
                         onChange={(e) =>
                             updateField("location", e.target.value)
                         }
-                        className="border-slate-300 shadow-md p-2 rounded md:col-span-2 focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                        className="border-slate-300 shadow-md p-2 rounded focus:outline-none focus:ring-2 focus:ring-yellow-500"
                     />
+
+                    {/* Branch Status */}
+                    <select
+                        aria-label="Branch Status"
+                        value={String(formData.is_active ?? true)}
+                        onChange={(e) =>
+                            updateField(
+                                "is_active",
+                                e.target.value === "true"
+                            )
+                        }
+                        className="w-full bg-white border-slate-300 shadow-md p-2 rounded focus:outline-none focus:ring-2 focus:ring-yellow-500 cursor-pointer"
+                    >
+                        <option value="true">Active</option>
+                        <option value="false">Inactive</option>
+                    </select>
 
                     {!editing && (
                         <>
@@ -86,6 +103,7 @@ const AddBranch = ({
                                 <h3 className="font-semibold text-base">
                                     Branch Admin Credentials
                                 </h3>
+
                                 <p className="text-sm text-slate-500 mt-1">
                                     These credentials will be used by the
                                     administrator to log in to this branch.

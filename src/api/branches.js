@@ -1,7 +1,6 @@
-
 import api from "./api";
 
-// GET
+// GET BRANCHES
 export const getBranches = () => {
     return api.get("admin/api/branches/");
 };
@@ -16,20 +15,30 @@ export const createBranch = (data) => {
     formData.append("phone", data.phone);
     formData.append("capacity", data.capacity);
 
-    // Include Branch Admin credentials
+    // Branch Active / Inactive Status
+    formData.append(
+        "is_active",
+        String(data.is_active ?? true)
+    );
+
+    // Branch Admin credentials
     formData.append(
         "admin_username",
         data.admin_username?.trim() || ""
     );
+
     formData.append(
         "admin_password",
         data.admin_password || ""
     );
 
-    return api.post("admin/api/branches/create/", formData);
+    return api.post(
+        "admin/api/branches/create/",
+        formData
+    );
 };
 
-// UPDATE
+// UPDATE BRANCH
 export const updateBranch = (id, data) => {
     const formData = new FormData();
 
@@ -39,10 +48,23 @@ export const updateBranch = (id, data) => {
     formData.append("phone", data.phone);
     formData.append("capacity", data.capacity);
 
-    return api.put(`admin/api/branches/${id}/update/`, formData);
+    // Branch Active / Inactive Status
+    if (data.is_active !== undefined) {
+        formData.append(
+            "is_active",
+            String(data.is_active)
+        );
+    }
+
+    return api.put(
+        `admin/api/branches/${id}/update/`,
+        formData
+    );
 };
 
-// DELETE
+// DELETE BRANCH
 export const deleteBranch = (id) => {
-    return api.delete(`admin/api/branches/${id}/delete/`);
+    return api.delete(
+        `admin/api/branches/${id}/delete/`
+    );
 };

@@ -23,8 +23,9 @@ const Addmember = ({ member, onClose, onSuccess, onNotify }) => {
         expiry_date: member?.expiry_date || "",
         plan: member?.plan?.id || "",
         branch: member?.branch?.id || "",
-        paid_amount: member?.paid_amount || "",
-        due_amount: member?.due_amount || 0,
+        paid_amount: member?.paid_amount ?? "",
+        due_amount: member?.due_amount ?? 0,
+        payment_method: "",
         photo: null,
     });
 
@@ -79,28 +80,29 @@ const Addmember = ({ member, onClose, onSuccess, onNotify }) => {
     }, [formData.plan, formData.paid_amount, plans]);
 
     useEffect(() => {
+
         const selectedPlan = plans.find(
             (plan) => String(plan.id) === String(formData.plan)
         );
 
-        const duration = parseInt(selectedPlan?.duration) || 0;
+        const total = member?.plan?.id
+            ? Number(member.paid_amount ?? 0) +
+            Number(member.due_amount ?? 0)
+            : Number(selectedPlan?.price ?? 0);
 
-        if (formData.join_date && duration > 0) {
-            const d = new Date(formData.join_date);
-            d.setDate(d.getDate() + duration);
-            const expiryDate = d.toISOString().split("T")[0];
+        const paid = Number(formData.paid_amount || 0);
 
-            setFormData((prev) => ({
-                ...prev,
-                expiry_date: expiryDate,
-            }));
-        } else {
-            setFormData((prev) => ({
-                ...prev,
-                expiry_date: "",
-            }));
-        }
-    }, [formData.join_date, formData.plan, plans]);
+        const due = Math.max(
+            Math.round((total - paid) * 100) / 100,
+            0
+        );
+
+        setFormData((prev) => ({
+            ...prev,
+            due_amount: due,
+        }));
+
+    }, [formData.plan, formData.paid_amount, plans, member]);
 
     useEffect(() => {
         const height = parseFloat(formData.height);
@@ -117,15 +119,100 @@ const Addmember = ({ member, onClose, onSuccess, onNotify }) => {
         }
     }, [formData.height, formData.weight]);
 
+
+    const selectedPlan = plans.find(
+        (plan) => String(plan.id) === String(formData.plan)
+    );
+
+    const planAmount = Number(selectedPlan?.price || 0);
+
+    const paidAmount = Number(formData.paid_amount || 0);
+
+    const previousPaidAmount = Number(
+        member?.paid_amount || 0
+    );
+
+    const additionalPayment = member
+        ? Math.max(paidAmount - previousPaidAmount, 0)
+        : paidAmount;
+
+    const requiresPaymentMethod = additionalPayment > 0;
+
     const openConfirmModal = () => {
+
+        if (!formData.plan) {
+            onNotify?.({
+                show: true,
+                message: "Please select a membership plan",
+                type: "error",
+            });
+            return;
+        }
+
+        if (
+            !Number.isFinite(paidAmount) ||
+            paidAmount < 0
+        ) {
+            onNotify?.({
+                show: true,
+                message: "Enter a valid paid amount",
+                type: "error",
+            });
+            return;
+        }
+
+        if (paidAmount > planAmount) {
+            onNotify?.({
+                show: true,
+                message: "Paid amount cannot exceed plan price",
+                type: "error",
+            });
+            return;
+        }
+
+        if (member && paidAmount < previousPaidAmount) {
+            onNotify?.({
+                show: true,
+                message: "Paid amount cannot be less than the previously recorded amount",
+                type: "error",
+            });
+            return;
+        }
+
+        if (
+            requiresPaymentMethod &&
+            !["cash", "upi", "card", "bank"].includes(
+                formData.payment_method
+            )
+        ) {
+            onNotify?.({
+                show: true,
+                message: "Please select a payment method",
+                type: "error",
+            });
+            return;
+        }
+
         setConfirmConfig({
             title: member ? "Update Member" : "Add Member",
+
             message: member
-                ? `Are you sure you want to update ${formData.name || "this member"}?`
-                : `Are you sure you want to add ${formData.name || "this member"}?`,
+                ? `Are you sure you want to update ${formData.name || "this member"
+                }?${additionalPayment > 0
+                    ? ` An additional payment of ₹${additionalPayment} will be recorded.`
+                    : ""
+                }`
+                : `Are you sure you want to add ${formData.name || "this member"
+                }?${paidAmount > 0
+                    ? ` A membership payment of ₹${paidAmount} will be recorded.`
+                    : ""
+                }`,
+
             confirmText: member ? "Update" : "Save",
+
             type: member ? "edit" : "create",
         });
+
         setConfirmOpen(true);
     };
 
@@ -154,12 +241,43 @@ const Addmember = ({ member, onClose, onSuccess, onNotify }) => {
             const payload = new FormData();
 
             Object.keys(formData).forEach((key) => {
-                if (key === "plan") {
-                    payload.append("plan", String(formData.plan || ""));
+
+                if (key === "photo") {
+
+                    if (formData.photo instanceof File) {
+                        payload.append("photo", formData.photo);
+                    }
+
+                } else if (key === "plan") {
+
+                    payload.append(
+                        "plan",
+                        String(formData.plan || "")
+                    );
+
                 } else if (key === "branch") {
-                    payload.append("branch", String(formData.branch || ""));
+
+                    payload.append(
+                        "branch",
+                        String(formData.branch || "")
+                    );
+
+                } else if (key === "payment_method") {
+
+                    if (requiresPaymentMethod) {
+                        payload.append(
+                            "payment_method",
+                            formData.payment_method
+                        );
+                    }
+
                 } else {
-                    payload.append(key, formData[key] ?? "");
+
+                    payload.append(
+                        key,
+                        formData[key] ?? ""
+                    );
+
                 }
             });
 
@@ -672,7 +790,114 @@ const Addmember = ({ member, onClose, onSuccess, onNotify }) => {
                                         </div>
                                     </div>
                                 </section>
+                                {/* Membership Payment */}
+                                <section>
+                                    <h3 className="text-xs font-bold text-yellow-600 uppercase tracking-widest mb-4 border-b border-yellow-50 pb-1">
+                                        Membership Payment
+                                    </h3>
 
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+
+                                        {/* Plan Amount */}
+                                        <div>
+                                            <label className="text-xs font-medium text-slate-600">
+                                                PLAN AMOUNT (₹)
+                                            </label>
+
+                                            <input
+                                                type="number"
+                                                value={planAmount}
+                                                disabled
+                                                className="w-full mt-1 px-3 py-2 text-sm border border-slate-200 rounded-lg bg-slate-100 font-bold text-slate-700 cursor-not-allowed opacity-100"
+                                            />
+                                        </div>
+
+                                        {/* Paid Amount */}
+                                        <div>
+                                            <label className="text-xs font-medium text-slate-600">
+                                                PAID AMOUNT (₹)
+                                            </label>
+
+                                            <input
+                                                type="number"
+                                                min={member ? previousPaidAmount : 0}
+                                                max={planAmount}
+                                                step="0.01"
+                                                value={formData.paid_amount}
+                                                onChange={(e) =>
+                                                    setFormData((prev) => ({
+                                                        ...prev,
+                                                        paid_amount: e.target.value,
+                                                    }))
+                                                }
+                                                className="w-full mt-1 px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                                            />
+                                        </div>
+
+                                        {/* Due Amount */}
+                                        <div>
+                                            <label className="text-xs font-medium text-slate-600">
+                                                DUE AMOUNT (₹)
+                                            </label>
+
+                                            <input
+                                                type="number"
+                                                value={formData.due_amount}
+                                                disabled
+                                                className="w-full mt-1 px-3 py-2 text-sm border rounded-lg font-bold cursor-not-allowed opacity-100 bg-red-50 border-red-200 text-red-600"
+                                            />
+                                        </div>
+
+                                        {/* Payment Method */}
+                                        {requiresPaymentMethod && (
+                                            <div>
+                                                <label className="text-xs font-medium text-slate-600">
+                                                    PAYMENT METHOD
+                                                </label>
+
+                                                <select
+                                                    value={formData.payment_method}
+                                                    onChange={(e) =>
+                                                        setFormData((prev) => ({
+                                                            ...prev,
+                                                            payment_method: e.target.value,
+                                                        }))
+                                                    }
+                                                    className="w-full mt-1 px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-yellow-500"
+                                                >
+                                                    <option value="">
+                                                        Select Payment Method
+                                                    </option>
+
+                                                    <option value="cash">Cash</option>
+                                                    <option value="upi">UPI</option>
+                                                    <option value="card">Card</option>
+                                                    <option value="bank">
+                                                        Bank Transfer
+                                                    </option>
+                                                </select>
+                                            </div>
+                                        )}
+
+                                        {/* Additional Payment */}
+                                        {member && additionalPayment > 0 && (
+                                            <div className="md:col-span-2 bg-green-50 border border-green-200 rounded-lg p-3 flex items-center justify-between">
+
+                                                <span className="text-sm font-medium text-green-700">
+                                                    Additional Payment Received
+                                                </span>
+
+                                                <span className="text-sm font-bold text-green-700">
+                                                    ₹{additionalPayment.toLocaleString("en-IN", {
+                                                        maximumFractionDigits: 2,
+                                                    })}
+                                                </span>
+
+                                            </div>
+                                        )}
+
+                                    </div>
+                                </section>
                                 {/* Body Stats */}
                                 <div>
                                     <section>

@@ -41,7 +41,7 @@ export default function EsslHeader({
                     type="button"
                     onClick={onSync}
                     disabled={syncing || loading}
-                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-yellow-400 px-4 py-3 text-sm font-semibold text-slate-900 transition hover:bg-yellow-500 disabled:cursor-not-allowed disabled:opacity-60"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-yellow-400 px-4 py-3 text-sm font-semibold text-white transition hover:bg-yellow-500 disabled:cursor-not-allowed disabled:opacity-60"
                 >
                     <RefreshCw
                         size={17}
