@@ -479,7 +479,13 @@ const Members = () => {
                 return new Date(a.expiry_date) - new Date(b.expiry_date);
             }
 
-            return a.id - b.id;
+            const idA = String(a.mbid || a.id || "");
+            const idB = String(b.mbid || b.id || "");
+
+            return idA.localeCompare(idB, undefined, {
+                numeric: true,
+                sensitivity: "base",
+            });
         });
 
     const paginatedMembers = filteredMembers.slice(
