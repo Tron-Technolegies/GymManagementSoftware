@@ -471,6 +471,7 @@ const Members = () => {
             return matchesStatus && matchesDate && matchesSearch;
         })
         .sort((a, b) => {
+            // Preserve existing expiry date sorting
             if (active === "Expired") {
                 if (!a.expiry_date && !b.expiry_date) return 0;
                 if (!a.expiry_date) return 1;
@@ -479,9 +480,18 @@ const Members = () => {
                 return new Date(a.expiry_date) - new Date(b.expiry_date);
             }
 
+            // Use the displayed member ID
             const idA = String(a.mbid || a.id || "");
             const idB = String(b.mbid || b.id || "");
 
+            const isNumericA = /^\d+$/.test(idA);
+            const isNumericB = /^\d+$/.test(idB);
+
+            // Display numeric IDs before UUIDs
+            if (isNumericA && !isNumericB) return -1;
+            if (!isNumericA && isNumericB) return 1;
+
+            // Ascending numerical sorting
             return idA.localeCompare(idB, undefined, {
                 numeric: true,
                 sensitivity: "base",
